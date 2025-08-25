@@ -80,7 +80,7 @@ const Project = () => {
       description: 'My portfoltio with an interactive AI chatbot and natural language processing',
       videoId: null, // Replace with actual YouTube video ID
       tech: ['React', 'Flask', 'OpenAI API', 'TypeScript'],
-      github: '#',
+      github: 'https://github.com/eddiekhanna/eddiekhanna-portfolio',
       live: null,
       longDescription: `
         An AI assistant integrated into a personal portfolio that redirects visitors across my 
