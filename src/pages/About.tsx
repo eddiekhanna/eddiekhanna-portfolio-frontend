@@ -94,10 +94,10 @@ const About = () => {
 
   const workExperience = [
     {
-      company: 'Agricultural Family Fund',
-      role: 'Founder & CEO',
-      period: 'Mar 2023 - Present',
-      icon: '/images/logos/aff-logo.png',
+      company: 'Oracle',
+      role: 'Software Engineer Intern',
+      period: 'May 2026 - Aug 2026',
+      icon: '/images/logos/oracle.png',
     },
     {
       company: 'Stealth Startup',
