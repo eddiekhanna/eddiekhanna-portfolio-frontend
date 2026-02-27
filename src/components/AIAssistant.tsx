@@ -11,7 +11,7 @@ const AIAssistant = () => {
   const [isAnimating, setIsAnimating] = useState(false);
 
   // const API_BASE_URL = 'http://127.0.0.1:5001/api/ai';
-  const API_BASE_URL = 'https://eddiekhanna-portfolio-42a0737e9c7e.herokuapp.com/api/ai';
+  const API_BASE_URL = 'https://eddiekhanna-portfolio-42ed03953b3b.herokuapp.com/api/ai';
 
   // Function to parse URLs and convert them to clickable links
   const parseResponseWithLinks = (text: string) => {

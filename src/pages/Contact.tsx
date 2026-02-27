@@ -35,7 +35,7 @@ const Contact = () => {
     setSubmitMessage('');
 
     try {
-      const response = await fetch('https://eddiekhanna-portfolio-42a0737e9c7e.herokuapp.com/api/contact', {
+      const response = await fetch('https://eddiekhanna-portfolio-42ed03953b3b.herokuapp.com/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
