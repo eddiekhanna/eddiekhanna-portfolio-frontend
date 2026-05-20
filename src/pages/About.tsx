@@ -65,7 +65,9 @@ const About = () => {
             // First paragraph with Agricultural Family Fund link
             return (
               <p key={index} className="text-lg text-gray-700 leading-relaxed mb-6">
-                I am studying Computer Science and Mathematics at Vanderbilt University, building Project LRX, and managing the{' '}
+                I am studying Computer Science at Vanderbilt University, buiding{' '}
+                <a href="https://www.hrc-digital.com/" target="_blank" rel="noopener noreferrer" className="text-[#228B22] hover:underline">HRC Labs</a>.
+                and managing the{' '}
                 <a href="https://www.agriculturalfamilyfund.org/" target="_blank" rel="noopener noreferrer" className="text-[#228B22] hover:underline">Agricultural Family Fund</a>.
               </p>
             );
@@ -94,16 +96,16 @@ const About = () => {
 
   const workExperience = [
     {
+      company: 'HRC Labs',
+      role: 'Co-Founder', 
+      period: 'Mar 2025 - Present',
+      icon: '/images/logos/hrc-labs.png',
+    },
+    {
       company: 'Oracle',
       role: 'Software Engineer Intern',
       period: 'May 2026 - Aug 2026',
       icon: '/images/logos/oracle.png',
-    },
-    {
-      company: 'Stealth Startup',
-      role: 'Frontend Engineer Intern', 
-      period: 'Jan 2025 - Mar 2025',
-      icon: '/images/logos/stealth-startup-logo.png',
     },
     {
       company: 'Advanced Health Academy',
