@@ -13,7 +13,7 @@ const About = () => {
   }, []);
 
   const aboutTexts = [
-    "I am studying Computer Science and Mathematics at Vanderbilt University, building Project LRX, and managing the Agricultural Family Fund.",
+    "I am studying Computer Science at Vanderbilt University, building HRC Labs, and managing the Agricultural Family Fund.",
     "In my free time I like to workout, read, hike, and cheer for the Philadelphia Eagles."
   ];
 

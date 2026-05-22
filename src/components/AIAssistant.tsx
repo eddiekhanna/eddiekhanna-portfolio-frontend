@@ -1,5 +1,60 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send } from 'lucide-react';
+
+const COLORS = ['#228B22', '#556B2F'] as const;
+
+interface Particle {
+  nx: number;
+  ny: number;
+  size: number;
+  opacity: number;
+  color: string;
+  phase: number;
+  drift: number;
+  burstDx: number;
+  burstDy: number;
+}
+
+function createParticles(count: number): Particle[] {
+  return Array.from({ length: count }, () => {
+    const phi = Math.acos(2 * Math.random() - 1);
+    const theta = 2 * Math.PI * Math.random();
+    const radius = Math.random() * 0.45 + 0.05;
+
+    // Match original DOM layout: 50% center + spherical spread * 100
+    const x = 50 + radius * Math.sin(phi) * Math.cos(theta) * 100;
+    const y = 50 + radius * Math.sin(phi) * Math.sin(theta) * 100;
+    const animationDuration = Math.random() * 8 + 3;
+
+    return {
+      nx: Math.max(0.02, Math.min(0.98, x / 100)),
+      ny: Math.max(0.02, Math.min(0.98, y / 100)),
+      size: Math.random() * 3 + 1,
+      opacity: Math.random() * 0.7 + 0.2,
+      color: COLORS[Math.random() > 0.5 ? 0 : 1],
+      phase: Math.random() * Math.PI * 2,
+      drift: (2 * Math.PI) / animationDuration,
+      // Subtle scatter during pulse — kept small so pixels stay in the pane
+      burstDx: (Math.random() - 0.5) * 0.04,
+      burstDy: (Math.random() - 0.5) * 0.04,
+    };
+  });
+}
+
+function getParticleCount(): number {
+  if (typeof window === 'undefined') return 450;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 150;
+  if (window.matchMedia('(max-width: 768px)').matches) return 300;
+  return 450;
+}
+
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function easeInCubic(t: number): number {
+  return t * t * t;
+}
 
 const AIAssistant = () => {
   const [isListening, setIsListening] = useState(false);
@@ -8,21 +63,19 @@ const AIAssistant = () => {
   const [showChat, setShowChat] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [currentResponse, setCurrentResponse] = useState('');
-  const [isAnimating, setIsAnimating] = useState(false);
 
-  // const API_BASE_URL = 'http://127.0.0.1:5001/api/ai';
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const particlesRef = useRef<Particle[]>(createParticles(getParticleCount()));
+  const pulseStartRef = useRef<number | null>(null);
+  const rafRef = useRef<number>();
+
   const API_BASE_URL = 'https://eddiekhanna-portfolio-42ed03953b3b.herokuapp.com/api/ai';
 
-  // Function to parse URLs and convert them to clickable links
   const parseResponseWithLinks = (text: string) => {
-    // URL regex pattern - matches http/https URLs
     const urlRegex = /(https?:\/\/[^\s]+)/g;
-    
-    // Split text by URLs and map to JSX elements
     const parts = text.split(urlRegex);
-    
+
     return parts.map((part, index) => {
-      // Check if this part is a URL
       if (urlRegex.test(part)) {
         return (
           <a
@@ -36,39 +89,137 @@ const AIAssistant = () => {
           </a>
         );
       }
-      // Return regular text
       return part;
     });
   };
 
-  // Function to trigger animation for a short duration
-  const triggerAnimation = () => {
-    setIsAnimating(true);
-    setTimeout(() => setIsAnimating(false), 2000); // 2 second animation
-  };
+  const triggerAnimation = useCallback(() => {
+    pulseStartRef.current = performance.now();
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let width = 0;
+    let height = 0;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+
+    const draw = (time: number) => {
+      const t = time * 0.001;
+      const particles = particlesRef.current;
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+
+      // Smooth 2s pulse: expand ~0.8s, return ~1.2s (matches original timing)
+      let pulse = 0;
+      const pulseStart = pulseStartRef.current;
+      if (pulseStart !== null) {
+        const elapsed = time - pulseStart;
+        if (elapsed >= 2000) {
+          pulseStartRef.current = null;
+        } else if (elapsed < 800) {
+          pulse = easeOutCubic(elapsed / 800);
+        } else {
+          pulse = 1 - easeInCubic((elapsed - 800) / 1200);
+        }
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, width, height);
+      ctx.clip();
+
+      for (const p of particles) {
+        const baseX = p.nx * width;
+        const baseY = p.ny * height;
+
+        const driftX = reducedMotion ? 0 : Math.sin(t * p.drift + p.phase) * 3;
+        const driftY = reducedMotion
+          ? 0
+          : Math.sin(t * p.drift * 1.15 + p.phase + Math.PI / 2) * 6;
+
+        const toCenterX = baseX - cx;
+        const toCenterY = baseY - cy;
+        const radialScale = 1 + pulse * 0.035;
+
+        let x =
+          cx +
+          toCenterX * radialScale +
+          p.burstDx * width * pulse +
+          driftX;
+        let y =
+          cy +
+          toCenterY * radialScale +
+          p.burstDy * height * pulse +
+          driftY;
+
+        const margin = p.size;
+        x = Math.max(margin, Math.min(width - margin, x));
+        y = Math.max(margin, Math.min(height - margin, y));
+
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.opacity;
+        ctx.fill();
+      }
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
+    rafRef.current = requestAnimationFrame(draw);
+
+    return () => {
+      resizeObserver.disconnect();
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const initializeAI = async () => {
     try {
       setIsListening(true);
-      triggerAnimation(); // Trigger animation when initializing
+      triggerAnimation();
       const response = await fetch(`${API_BASE_URL}/initialize`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          prompt_type: 'portfolio'
+          prompt_type: 'portfolio',
         }),
       });
 
       if (response.ok) {
         setIsInitialized(true);
-        setCurrentResponse('What would you like to know about me today?\nExample: "What do you like to do for fun?"');
+        setCurrentResponse(
+          'What would you like to know about me today?\nExample: "What do you like to do for fun?"'
+        );
       } else {
         const error = await response.json();
         setCurrentResponse(`Error initializing AI: ${error.error}`);
       }
-    } catch (error) {
+    } catch {
       setCurrentResponse('Error connecting to AI service. Please try again.');
     } finally {
       setIsListening(false);
@@ -86,7 +237,7 @@ const AIAssistant = () => {
     try {
       setIsResponding(true);
       setCurrentResponse('');
-      triggerAnimation(); // Trigger animation when sending message
+      triggerAnimation();
 
       const response = await fetch(`${API_BASE_URL}/chat`, {
         method: 'POST',
@@ -94,19 +245,19 @@ const AIAssistant = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          message: message
+          message: message,
         }),
       });
 
       if (response.ok) {
         const data = await response.json();
         setCurrentResponse(data.response);
-        triggerAnimation(); // Trigger animation when receiving response
+        triggerAnimation();
       } else {
         const error = await response.json();
         setCurrentResponse(`Error: ${error.error}`);
       }
-    } catch (error) {
+    } catch {
       setCurrentResponse('Error connecting to AI service. Please try again.');
     } finally {
       setIsResponding(false);
@@ -117,110 +268,35 @@ const AIAssistant = () => {
   const handleAskMeAnything = () => {
     if (!showChat) {
       setShowChat(true);
-      triggerAnimation(); // Trigger animation when opening chat
+      triggerAnimation();
       if (!isInitialized) {
         initializeAI();
       }
     } else {
       setShowChat(false);
       setCurrentResponse('');
-      triggerAnimation(); // Trigger animation when closing chat
+      triggerAnimation();
     }
   };
 
-  // Generate 450 particles (3x more than 150)
-  const generateSphereParticles = (count: number) => {
-    return Array.from({ length: count }, (_, i) => {
-      const phi = Math.acos(2 * Math.random() - 1);
-      const theta = 2 * Math.PI * Math.random();
-      const radius = Math.random() * 0.45 + 0.05;
-      
-      const x = 50 + (radius * Math.sin(phi) * Math.cos(theta) * 100);
-      const y = 50 + (radius * Math.sin(phi) * Math.sin(theta) * 100);
-      
-      const size = Math.random() * 3 + 1;
-      const opacity = Math.random() * 0.7 + 0.2;
-      const animationDelay = Math.random() * 10;
-      const animationDuration = Math.random() * 8 + 3;
-      const greenShade = Math.random() > 0.5 ? '#228B22' : '#556B2F';
-      
-      return {
-        id: i,
-        size,
-        x: Math.max(2, Math.min(98, x)),
-        y: Math.max(2, Math.min(98, y)),
-        opacity,
-        animationDelay,
-        animationDuration,
-        color: greenShade,
-        baseX: x,
-        baseY: y
-      };
-    });
-  };
-
-  const particles = generateSphereParticles(450);
-
-  // Memoize particle styles to prevent recalculation on every render
-  const particleStyles = useMemo(() => {
-    return particles.map((particle) => {
-      let transform = '';
-      let transition = 'all 0.8s ease-in-out';
-      
-      if (isAnimating) {
-        const randomX = particle.baseX + (Math.random() - 0.5) * 80;
-        const randomY = particle.baseY + (Math.random() - 0.5) * 80;
-        transform = `translate(${randomX - particle.x}px, ${randomY - particle.y}px)`;
-      } else {
-        transform = 'translate(0, 0)';
-      }
-      
-      return {
-        id: particle.id,
-        style: {
-          width: `${particle.size}px`,
-          height: `${particle.size}px`,
-          left: `${particle.x}%`,
-          top: `${particle.y}%`,
-          backgroundColor: particle.color,
-          opacity: particle.opacity,
-          transform,
-          transition,
-          animationDelay: `${particle.animationDelay}s`,
-          animationDuration: `${particle.animationDuration}s`,
-        }
-      };
-    });
-  }, [isAnimating]); // Only recalculate when isAnimating changes
-
-  const nebulaContainerClass = `
-    relative w-80 h-80 md:w-96 md:h-96
-    ${isAnimating ? 'scale-110' : ''}
-    transition-all duration-800 ease-in-out
-  `;
-
   return (
     <div className="relative flex flex-col items-center">
-      {/* Dense Spherical Nebula - No background */}
-      <div className={nebulaContainerClass}>
-        {/* 450 particles in spherical distribution */}
-        {particleStyles.map(({ id, style }) => (
-          <div
-            key={id}
-            className="absolute rounded-full animate-float-slow"
-            style={style}
-          />
-        ))}
+      <div
+        className="relative w-80 h-80 md:w-96 md:h-96 overflow-hidden"
+      >
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 h-full w-full"
+          aria-hidden
+        />
       </div>
 
-      {/* AI Response as simple text */}
       {currentResponse && (
         <div className="mt-4 text-center text-gray-700 text-sm max-w-md">
           {parseResponseWithLinks(currentResponse)}
         </div>
       )}
 
-      {/* Minimal Chat Interface */}
       <div className="mt-8 w-full max-w-sm">
         <button
           onClick={handleAskMeAnything}
@@ -248,7 +324,7 @@ const AIAssistant = () => {
                 <Send size={16} />
               </button>
             </div>
-            
+
             {(isListening || isResponding) && (
               <div className="mt-3 p-2 bg-gray-50 rounded text-xs text-gray-600">
                 {isListening ? 'Initializing AI...' : 'Thinking...'}
