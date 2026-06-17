@@ -9,6 +9,7 @@ import Project from './pages/Project';
 import Reading from './pages/Reading';
 import Hiking from './pages/Hiking';
 import Eagles from './pages/Eagles';
+import Thoughts from './pages/Thoughts';
 import SimpleNavigation from './components/SimpleNavigation';
 import SocialIcons from './components/SocialIcons';
 
@@ -29,6 +30,7 @@ function App() {
             <Route path="/reading" element={<Reading />} />
             <Route path="/hiking" element={<Hiking />} />
             <Route path="/eagles" element={<Eagles />} />
+            <Route path="/thoughts" element={<Thoughts />} />
           </Routes>
         </main>
       </div>

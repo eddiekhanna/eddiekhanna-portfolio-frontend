@@ -13,7 +13,8 @@ const Reading = () => {
     'The Denial of Death - Ernest Becker',
     'On The Road - Jack Kerouac',
     'Wherever You Go, There You Are - Jon Kabat-Zinn',
-    'Meditations - Marcus Aurelius'
+    'Meditations - Marcus Aurelius',
+    'Awareness - Anthony De Mello'
   ];
 
   useEffect(() => {

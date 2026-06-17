@@ -13,7 +13,7 @@ const About = () => {
   }, []);
 
   const aboutTexts = [
-    "I am studying Computer Science at Vanderbilt University, building HRC Labs, and managing the Agricultural Family Fund.",
+    "I am studying Computer Science and Philosophy at Vanderbilt University, building HRC Labs, and managing the Agricultural Family Fund.",
     "In my free time I like to workout, read, hike, and cheer for the Philadelphia Eagles."
   ];
 
@@ -65,8 +65,8 @@ const About = () => {
             // First paragraph with Agricultural Family Fund link
             return (
               <p key={index} className="text-lg text-gray-700 leading-relaxed mb-6">
-                I am studying Computer Science at Vanderbilt University, buiding{' '}
-                <a href="https://www.hrc-digital.com/" target="_blank" rel="noopener noreferrer" className="text-[#228B22] hover:underline">HRC Labs</a>.
+                I am studying Computer Science and Philosophy at Vanderbilt University, building{' '}
+                <a href="https://www.hrc-digital.com/" target="_blank" rel="noopener noreferrer" className="text-[#228B22] hover:underline">HRC Labs</a>,
                 and managing the{' '}
                 <a href="https://www.agriculturalfamilyfund.org/" target="_blank" rel="noopener noreferrer" className="text-[#228B22] hover:underline">Agricultural Family Fund</a>.
               </p>

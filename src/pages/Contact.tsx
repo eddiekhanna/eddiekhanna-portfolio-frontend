@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
+const API_BASE_URL = 'https://eddiekhanna-portfolio-42ed03953b3b.herokuapp.com/api';
+
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -35,7 +37,7 @@ const Contact = () => {
     setSubmitMessage('');
 
     try {
-      const response = await fetch('https://eddiekhanna-portfolio-42ed03953b3b.herokuapp.com/api/contact', {
+      const response = await fetch(`${API_BASE_URL}/contact`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

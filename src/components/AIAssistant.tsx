@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send } from 'lucide-react';
 
+const API_BASE_URL = 'https://eddiekhanna-portfolio-42ed03953b3b.herokuapp.com/api/ai';
+
 const COLORS = ['#228B22', '#556B2F'] as const;
 
 interface Particle {
@@ -68,8 +70,6 @@ const AIAssistant = () => {
   const particlesRef = useRef<Particle[]>(createParticles(getParticleCount()));
   const pulseStartRef = useRef<number | null>(null);
   const rafRef = useRef<number>();
-
-  const API_BASE_URL = 'https://eddiekhanna-portfolio-42ed03953b3b.herokuapp.com/api/ai';
 
   const parseResponseWithLinks = (text: string) => {
     const urlRegex = /(https?:\/\/[^\s]+)/g;
