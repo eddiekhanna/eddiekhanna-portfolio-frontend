@@ -76,7 +76,7 @@ const projects: Record<string, ProjectData> = {
   '3': {
     title: 'This website',
     summary: 'My personal site, rebuilt to be as minimal as possible.',
-    tech: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'],
+    tech: ['React', 'TypeScript', 'Vite'],
     github: 'https://github.com/eddiekhanna/eddiekhanna-portfolio-frontend',
     sections: [
       {
@@ -96,46 +96,45 @@ const Project = () => {
   if (!project) {
     return (
       <PageShell title="Project not found" back={back}>
-        <p className="text-muted">That project doesn't exist.</p>
+        <p>That project doesn't exist.</p>
       </PageShell>
     );
   }
 
   return (
     <PageShell title={project.title} back={back}>
-      <p className="text-muted -mt-6 mb-6">{project.summary}</p>
-      <p className="text-sm text-muted mb-10">
-        {project.tech.join(' · ')}
+      <p>
+        <i>{project.summary}</i>
+      </p>
+      <p>
+        Built with {project.tech.join(', ')}.
         {project.github && (
           <>
-            {' · '}
-            <a href={project.github} target="_blank" rel="noopener noreferrer" className="link text-fg">Code</a>
+            {' '}
+            <a href={project.github} target="_blank" rel="noopener noreferrer">Source code</a>.
           </>
         )}
       </p>
 
       {project.videoId && (
-        <div className="relative w-full aspect-video mb-12">
+        <p>
           <iframe
-            className="absolute inset-0 w-full h-full rounded-md"
+            width="560"
+            height="315"
             src={`https://www.youtube.com/embed/${project.videoId}`}
             title={project.title}
             allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
-        </div>
+        </p>
       )}
 
-      <div className="space-y-8 text-[15px]">
-        {project.sections.map((s, i) => (
-          <section key={i}>
-            {s.heading && <h2 className="font-medium mb-2">{s.heading}</h2>}
-            <div className="space-y-4">
-              {s.text.map((t, j) => <p key={j}>{t}</p>)}
-            </div>
-          </section>
-        ))}
-      </div>
+      {project.sections.map((s, i) => (
+        <section key={i}>
+          {s.heading && <h2>{s.heading}</h2>}
+          {s.text.map((t, j) => <p key={j}>{t}</p>)}
+        </section>
+      ))}
     </PageShell>
   );
 };

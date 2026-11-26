@@ -23,13 +23,13 @@ const photos = [
 
 const Hiking = () => (
   <PageShell title="Hiking">
-    <p className="mb-10">
+    <p>
       I've always liked being outside. It's one reason I ran track and cross country in high school. As I got
       older, I started hiking with friends, including a road trip from California to Colorado.
     </p>
 
-    <h2 className="label mb-4">Places I've hiked</h2>
-    <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-[15px] mb-16">
+    <h2>Places I've hiked</h2>
+    <ul>
       {places.map((p) => <li key={p}>{p}</li>)}
     </ul>
 

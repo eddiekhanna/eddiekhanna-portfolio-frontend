@@ -1,53 +1,274 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Simple and light: ET Book, plain structure, a few quiet touches. */
 
-@layer base {
-  :root {
-    --bg: 255 255 255;
-    --fg: 23 23 23;
-    --muted: 115 115 115;
-    --line: 229 229 229;
-    --accent: 46 125 50;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: 14 14 14;
-      --fg: 236 236 236;
-      --muted: 150 150 150;
-      --line: 42 42 42;
-      --accent: 129 199 132;
-    }
-  }
-  html {
-    scroll-behavior: smooth;
-  }
-  body {
-    @apply bg-bg text-fg font-sans antialiased;
-    line-height: 1.65;
-  }
-  ::selection {
-    @apply bg-accent/20;
+/* ET Book, Edward Tufte's typeface (MIT license, see public/fonts/et-book/LICENSE). */
+@font-face {
+  font-family: 'ET Book';
+  src: url('/fonts/et-book/et-book-roman.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ET Book';
+  src: url('/fonts/et-book/et-book-italic.woff') format('woff');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ET Book';
+  src: url('/fonts/et-book/et-book-bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --text: #1f1f1f;
+  --muted: #6b6b6b;
+  --line: #e6e6e6;
+  --link: #1d4ed8;
+  --link-hover: #1e3a8a;
+}
+
+body {
+  margin: 0;
+  font-family: 'ET Book', Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--text);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Inner pages: a single readable column. The max width only kicks in on wide
+   (desktop) screens; on phones the column is simply the screen width. */
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem 5rem;
+}
+
+/* Home: "human" dead center, links on the right edge, intro at the bottom. */
+.home {
+  box-sizing: border-box;
+  /* A fixed screen height (not min-height) lets the empty top row shrink on
+     short screens, nudging "human" up instead of forcing the page to scroll. */
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  padding: 1.5rem 1.5rem 2rem;
+}
+
+.home-title {
+  grid-row: 2;
+  justify-self: center;
+  margin: 0;
+  /* Scales with both width and height so it fits short laptop screens too. */
+  font-size: clamp(3rem, min(13vw, 19vh), 9.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.home-nav {
+  position: fixed;
+  right: 2.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.home-nav a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-nav a:hover {
+  text-decoration: underline;
+}
+
+.home-intro {
+  grid-row: 3;
+  align-self: end;
+  justify-self: center;
+  max-width: 36rem;
+  padding-top: 2rem;
+  text-align: center;
+}
+
+.home-intro p {
+  margin: 0.75rem 0 0;
+}
+
+/* Small screens: links move to a row at the top so they don't cover "human". */
+@media (max-width: 700px) {
+  .home-nav {
+    grid-row: 1;
+    align-self: start;
+    justify-self: center;
+    position: static;
+    transform: none;
+    flex-direction: row;
+    gap: 1.5rem;
   }
 }
 
-@layer components {
-  .page {
-    @apply mx-auto w-full max-w-xl px-6 py-20 sm:py-28;
-  }
-  .page-title {
-    @apply text-2xl font-medium tracking-tight mb-10;
-  }
-  .link {
-    @apply underline decoration-line underline-offset-4 transition-colors hover:decoration-accent hover:text-accent;
-  }
-  .label {
-    @apply text-xs uppercase tracking-widest text-muted;
-  }
-  .field {
-    @apply w-full bg-transparent border border-line rounded-md px-3 py-2 text-sm focus:outline-none focus:border-accent;
-  }
-  .btn {
-    @apply inline-flex items-center justify-center rounded-md bg-fg text-bg px-4 py-2 text-sm transition-opacity hover:opacity-80 disabled:opacity-40;
-  }
+h1 {
+  font-size: 2em;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 1.25rem;
+}
+
+h2 {
+  font-size: 1.3em;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  margin: 2.25rem 0 0.5rem;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--link-hover);
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+li + li {
+  margin-top: 0.25rem;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.5rem 0;
+}
+
+.muted,
+figcaption {
+  color: var(--muted);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  font-size: 0.85em;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--text);
+}
+
+img,
+iframe {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+  border-radius: 6px;
+}
+
+iframe {
+  border: 0;
+}
+
+figure {
+  margin: 2rem 0;
+}
+
+/* Photos in writing: tall phone photos are capped so they don't take over the page. */
+article figure img {
+  display: block;
+  max-height: 80vh;
+  width: auto;
+  margin: 0 auto;
+}
+
+figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9em;
+}
+
+article p {
+  white-space: pre-line;
+}
+
+/* Photo slideshow in writing. The stage has a fixed height so the arrows don't
+   jump around when a tall photo follows a wide one. */
+.slideshow {
+  margin: 2rem 0;
+}
+
+.slideshow:focus {
+  outline: none;
+}
+
+.slideshow:focus-visible {
+  outline: 1px solid var(--line);
+  outline-offset: 8px;
+}
+
+.slideshow-stage {
+  /* 130vw only matters on phones, where it keeps wide photos from floating in
+     a mostly empty frame. */
+  height: min(75vh, 40rem, 130vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+
+.slideshow-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+
+.slideshow-stage img[hidden] {
+  display: none;
+}
+
+.slideshow-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.slideshow-controls button {
+  font: inherit;
+  font-size: 1.1em;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+.slideshow-controls button:hover {
+  color: var(--text);
 }

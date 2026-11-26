@@ -9,13 +9,10 @@ const projectList = [
 
 const Projects = () => (
   <PageShell title="Projects">
-    <ul className="divide-y divide-line">
+    <ul>
       {projectList.map((p) => (
         <li key={p.id}>
-          <Link to={`/project/${p.id}`} className="group block py-4">
-            <span className="group-hover:text-accent transition-colors">{p.title}</span>
-            <span className="block text-sm text-muted">{p.description}</span>
-          </Link>
+          <Link to={`/project/${p.id}`}>{p.title}</Link>: {p.description}
         </li>
       ))}
     </ul>

@@ -9,11 +9,8 @@ interface PageShellProps {
 
 const PageShell = ({ title, back = { to: '/', label: 'Eddie Khanna' }, children }: PageShellProps) => (
   <div className="page">
-    <Link to={back.to} className="text-sm text-muted hover:text-fg transition-colors">
-      ← {back.label}
-    </Link>
-    {title && <h1 className="page-title mt-10">{title}</h1>}
-    {!title && <div className="mt-10" />}
+    <Link to={back.to} className="back">← {back.label}</Link>
+    {title && <h1>{title}</h1>}
     {children}
   </div>
 );

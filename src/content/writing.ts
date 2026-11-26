@@ -1,22 +1,35 @@
-// Your writing lives here. To add a post, copy an entry and edit it.
-// Newest posts can go anywhere — the page sorts by date.
+// Your writing lives here.
 //
-// date:  'YYYY-MM-DD'
-// title: optional. Leave it out for a short note.
-// body:  the text. Blank lines start a new paragraph.
+// Each piece's text is a plain .txt file in the `writing/` folder next to this
+// file. Paste your writing into it:
+//   - A blank line starts a new paragraph.
+//   - Single line breaks are kept (handy for poems).
+//   - A line starting with "# " (e.g. "# Work") becomes a section heading.
+//   - A line like ![short description](/images/writing/photo.jpg) shows a photo.
+//     Put the photo file in public/images/writing/. The description is read
+//     aloud by screen readers and shown if the photo can't load.
+//   - Several photo lines in a row (no blank lines between them) become a
+//     slideshow, shown one photo at a time with ← / → arrows:
+//       ![The pond and its tree](/images/writing/fields/pond.jpg)
+//       ![Sunset over the Temblor mountains](/images/writing/fields/sunset.jpg)
+// Until a file has text in it, its page shows "Coming soon."
+//
+// To add a new piece:
+//   1. Create writing/<slug>.txt (slug = the page address, e.g. my-new-piece).
+//   2. Import it below and add an entry to the list.
+// The Writing page lists pieces in the order they appear in `writing`.
+
+import adultFreeTrial from './writing/adult-free-trial.txt?raw';
+import theFieldsIUsedToKnow from './writing/the-fields-i-used-to-know.txt?raw';
 
 export interface WritingEntry {
-  date: string;
-  title?: string;
+  slug: string; // the page address: /writing/<slug>
+  title: string;
+  date?: string; // optional, 'YYYY-MM-DD'; shown under the title
   body: string;
 }
 
 export const writing: WritingEntry[] = [
-  {
-    date: '2026-11-26',
-    title: 'A new, simpler site',
-    body: `I rebuilt this site to be as small as possible: a short intro, my writing, and the books I'm reading.
-
-Everything is now just text in the code. No database, no server.`,
-  },
+  { slug: 'adult-free-trial', title: 'Adult Free Trial', body: adultFreeTrial },
+  { slug: 'the-fields-i-used-to-know', title: 'The Fields I Used To Know', body: theFieldsIUsedToKnow },
 ];

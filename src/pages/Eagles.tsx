@@ -11,7 +11,7 @@ const photos = [
 
 const Eagles = () => (
   <PageShell title="Philadelphia Eagles">
-    <p className="mb-16">
+    <p>
       My whole family are Eagles fans, so it was only natural that I'd become one too. I've been to many games,
       almost all at the Linc, including two during their first Super Bowl run in 2017.
     </p>

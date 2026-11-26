@@ -10,15 +10,15 @@ const books = [
   ['Wherever You Go, There You Are', 'Jon Kabat-Zinn'],
   ['Meditations', 'Marcus Aurelius'],
   ['Awareness', 'Anthony De Mello'],
+  ['Notes from Underground', 'Fyodor Dostoevsky'],
 ];
 
 const Books = () => (
-  <PageShell title="Books">
-    <ul className="divide-y divide-line">
+  <PageShell title="Reading">
+    <ul>
       {books.map(([title, author]) => (
-        <li key={title} className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5">
-          <span>{title}</span>
-          <span className="text-sm text-muted">{author}</span>
+        <li key={title}>
+          {title} <span className="muted">by {author}</span>
         </li>
       ))}
     </ul>
