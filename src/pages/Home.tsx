@@ -14,7 +14,7 @@ const Home = () => (
 
     <footer className="home-intro">
       <p>
-        I am studying Computer Science, Philosophy, and Film at Vanderbilt University. In my free
+        I am studying Computer Science at Vanderbilt University. In my free
         time I like to write and{' '}
         <a href="https://undocumentedopinions.com" {...external}>hangout with my friends</a>. Above all I am human.
       </p>
