@@ -32,6 +32,6 @@ export interface WritingEntry {
 
 export const writing: WritingEntry[] = [
   { slug: 'california-without-a-car', title: 'California Without a Car', body: californiaWithoutACar },
-  { slug: 'adult-free-trial', title: 'Adult Free Trial', body: adultFreeTrial },
   { slug: 'the-fields-i-used-to-know', title: 'The Fields I Used To Know', body: theFieldsIUsedToKnow },
+  { slug: 'adult-free-trial', title: 'Adult Free Trial', body: adultFreeTrial },
 ];
