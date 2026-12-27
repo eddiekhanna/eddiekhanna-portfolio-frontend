@@ -19,6 +19,7 @@
 //   2. Import it below and add an entry to the list.
 // The Writing page lists pieces in the order they appear in `writing`.
 
+import californiaWithoutACar from './writing/california-without-a-car.txt?raw';
 import adultFreeTrial from './writing/adult-free-trial.txt?raw';
 import theFieldsIUsedToKnow from './writing/the-fields-i-used-to-know.txt?raw';
 
@@ -30,6 +31,7 @@ export interface WritingEntry {
 }
 
 export const writing: WritingEntry[] = [
+  { slug: 'california-without-a-car', title: 'California Without a Car', body: californiaWithoutACar },
   { slug: 'adult-free-trial', title: 'Adult Free Trial', body: adultFreeTrial },
   { slug: 'the-fields-i-used-to-know', title: 'The Fields I Used To Know', body: theFieldsIUsedToKnow },
 ];
